@@ -1,4 +1,6 @@
 terraform {
+  required_version = ">= 1.3"
+
   required_providers {
     google = {
       source  = "hashicorp/google"
@@ -171,8 +173,8 @@ resource "google_sql_database_instance" "instance" {
   lifecycle {
     ignore_changes = [
       name,
-      settings.0.disk_size,
-      settings.0.tier,
+      settings[0].disk_size,
+      settings[0].tier,
     ]
   }
 }
@@ -277,8 +279,8 @@ resource "google_sql_database_instance" "read_replica" {
   lifecycle {
     ignore_changes = [
       name,
-      settings.0.disk_size,
-      settings.0.tier,
+      settings[0].disk_size,
+      settings[0].tier,
     ]
   }
 }
