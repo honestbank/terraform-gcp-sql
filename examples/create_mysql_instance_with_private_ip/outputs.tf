@@ -1,6 +1,7 @@
 output "random_string" {
   description = "Random string"
   value       = random_id.random_string.hex
+  sensitive   = true
 }
 
 output "test_sql_database_instance_private_ip_instance_name" {

@@ -2,10 +2,12 @@ package test
 
 import (
 	_ "errors"
+	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/gruntwork-io/terratest/modules/logger"
 	"github.com/gruntwork-io/terratest/modules/terraform"
 	test_structure "github.com/gruntwork-io/terratest/modules/test-structure"
 	"github.com/stretchr/testify/assert"
@@ -14,6 +16,10 @@ import (
 const (
 	maxRetries    = 3
 	retryInterval = 10 * time.Second
+
+	// testGoogleProject is a project in the terraform automated testing folder. GOOGLE_CREDENTIALS is set by the
+	// terratest workflow.
+	testGoogleProject = "compute-df9f"
 )
 
 // function retryTerraformDestroy attempts to destroy the Terraform configuration with 3 retries, returning the last encountered error if unsuccessful.
@@ -43,6 +49,14 @@ func TestTerraformCreateGCPSQL(t *testing.T) {
 
 		terraformOptions := terraform.WithDefaultRetryableErrors(t, &terraform.Options{
 			TerraformDir: testDirectory,
+			Vars: map[string]interface{}{
+				"google_project": testGoogleProject,
+				"google_region":  "asia-southeast2",
+			},
+			// Passed as TF_VAR_* so the key never appears in logged command lines.
+			EnvVars: map[string]string{
+				"TF_VAR_google_credentials": os.Getenv("GOOGLE_CREDENTIALS"),
+			},
 		})
 
 		// Destroying terraform resources with 3 retries
@@ -59,7 +73,10 @@ func TestTerraformCreateGCPSQL(t *testing.T) {
 
 		var output string
 
-		output = terraform.Output(t, terraformOptions, "random_string")
+		// random_string is the SQL user's password: read it without logging it (this repository's logs are public).
+		quietOptions := *terraformOptions
+		quietOptions.Logger = logger.Discard
+		output = terraform.Output(t, &quietOptions, "random_string")
 		assert.NotEmpty(t, output)
 
 		output = terraform.Output(t, terraformOptions, "sql_database_instance_master_instance_name")
@@ -108,6 +125,14 @@ func TestTerraformCreateGCPSQL(t *testing.T) {
 
 		terraformOptions := terraform.WithDefaultRetryableErrors(t, &terraform.Options{
 			TerraformDir: testDirectory,
+			Vars: map[string]interface{}{
+				"google_project": testGoogleProject,
+				"google_region":  "asia-southeast2",
+			},
+			// Passed as TF_VAR_* so the key never appears in logged command lines.
+			EnvVars: map[string]string{
+				"TF_VAR_google_credentials": os.Getenv("GOOGLE_CREDENTIALS"),
+			},
 		})
 
 		// Destroying terraform resources with 3 retries
@@ -124,7 +149,10 @@ func TestTerraformCreateGCPSQL(t *testing.T) {
 
 		var output string
 
-		output = terraform.Output(t, terraformOptions, "random_string")
+		// random_string is the SQL user's password: read it without logging it (this repository's logs are public).
+		quietOptions := *terraformOptions
+		quietOptions.Logger = logger.Discard
+		output = terraform.Output(t, &quietOptions, "random_string")
 		assert.NotEmpty(t, output)
 
 		output = terraform.Output(t, terraformOptions, "sql_database_instance_master_instance_name")

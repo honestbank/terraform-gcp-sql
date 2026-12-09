@@ -1,6 +1,7 @@
 output "random_string" {
   description = "Random string"
   value       = random_id.random_string.hex
+  sensitive   = true
 }
 
 output "test_terraform_sql_instance_name" {
